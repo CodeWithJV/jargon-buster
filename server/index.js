@@ -116,6 +116,52 @@ app.delete('/api/terms/:id', async (req, res) => {
   }
 });
 
+// Add this route to your server/index.js file
+// This should be added alongside the existing routes
+
+// PUT /api/terms/understand-all - Mark all terms as understood
+app.put('/api/terms/understand-all', (req, res) => {
+  const dateUnderstood = new Date().toISOString();
+  
+  // Update all terms that are not yet understood
+  const updateQuery = `
+    UPDATE terms 
+    SET understood = 1, dateUnderstood = ? 
+    WHERE understood = 0
+  `;
+  
+  db.run(updateQuery, [dateUnderstood], function(err) {
+    if (err) {
+      console.error('Error marking all terms as understood:', err);
+      return res.status(500).json({ 
+        error: 'Failed to mark all terms as understood',
+        details: err.message 
+      });
+    }
+    
+    // Return all updated terms
+    const selectQuery = 'SELECT * FROM terms ORDER BY dateAdded DESC';
+    db.all(selectQuery, [], (err, rows) => {
+      if (err) {
+        console.error('Error fetching updated terms:', err);
+        return res.status(500).json({ 
+          error: 'Terms updated but failed to fetch updated list',
+          details: err.message 
+        });
+      }
+      
+      // Convert the understood field from 0/1 to boolean for consistency
+      const terms = rows.map(row => ({
+        ...row,
+        understood: Boolean(row.understood)
+      }));
+      
+      console.log(`Marked ${this.changes} terms as understood`);
+      res.json(terms);
+    });
+  });
+});
+
 // Serve index.html for all other routes (SPA support)
 app.get('*', (req, res) => {
   res.sendFile(join(__dirname, 'public', 'index.html'));

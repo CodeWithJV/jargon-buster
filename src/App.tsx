@@ -4,6 +4,8 @@ import { TermProvider } from './context/TermContext';
 import { AddTermForm } from './components/AddTermForm';
 import { TermList } from './components/TermList';
 import { SearchTerms } from './components/SearchTerms';
+// In your main App.tsx or layout component
+import UnderstandAllButton from './components/UnderstandAllButton';
 
 function App() {
   const [activeTab, setActiveTab] = useState<'add' | 'search'>('add');
@@ -75,6 +77,11 @@ function App() {
         </main>
       </div>
     </TermProvider>
+    // Add it to your JSX where you want the button to appear
+    <div className="flex items-center gap-4 mb-6">
+      <UnderstandAllButton />
+      {/* other buttons or controls */}
+    </div>
   );
 }
 
